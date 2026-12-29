@@ -3,6 +3,12 @@
 一个面向 AI 带货视频工具的竞品研究工作台。项目对比 Pippit、CapCut、invideo AI 与 TikTok Symphony，围绕美国 TikTok Shop 小商家制作首条带货视频的场景，输出可追溯到公开资料的竞品矩阵、策略建议及增量更新记录。
 
 
+## 公开演示
+
+[打开 GitHub Pages 演示](https://lbf-sss.github.io/competitive-research-agent/)。可筛选竞品、展开证据和回放资料未变、计费笔记更新、历史公告撤回三个场景。
+
+页面只读取版本库中已有的示例报告。实际模型运行和资料编辑可使用下文的本地工作台。重新构建演示可运行 `python3.12 build_demo.py ./site`，并将生成目录的内容更新到 `gh-pages` 分支。
+
 ## 本地运行
 
 建议使用 Python 3.12。工作台采用 Python 标准库与原生 HTML/CSS/JavaScript，查看示例和复跑未变更的快照无需额外依赖或模型密钥。

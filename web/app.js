@@ -1,6 +1,7 @@
 "use strict";
 
 const $ = (id) => document.getElementById(id);
+const demo = window.workbenchDemo;
 const statuses = {documented: "官方文档", limited: "部分证实", unknown: "待验证"};
 const dimensions = {input: "输入与首稿", edit: "返工", delivery: "交付", cost: "付费机制"};
 let config, current, currentId, drafts, included, selectedSource, busy = false;
@@ -13,6 +14,7 @@ function element(tag, text, className) {
 }
 
 async function api(path, options) {
+  if (demo) return demo.read(path);
   const response = await fetch(path, options);
   const data = await response.json();
   if (!response.ok) throw new Error(data.error || "请求失败。");
@@ -55,13 +57,13 @@ function drawMetrics() {
     stat("资料来源", Object.keys(audit.source_records).length),
     stat("检查项", Object.keys(audit.validated.claims).length),
     stat("复用结论", audit.refresh.reuse.length),
-    stat("模型调用", audit.usage.length)
+    stat("模型调用", audit.usage_count ?? audit.usage.length)
   );
   $("change-metrics").replaceChildren(
     stat("本轮复核", audit.refresh.refresh.length),
     stat("沿用结论", audit.refresh.reuse.length),
     stat("变更来源", Object.values(audit.refresh.sources).flat().length),
-    stat("模型调用", audit.usage.length)
+    stat("模型调用", audit.usage_count ?? audit.usage.length)
   );
 }
 
@@ -174,8 +176,8 @@ async function loadRun(runId) {
   drafts = structuredClone({...config.sources, ...result.audit.source_records});
   included = new Set(Object.keys(result.audit.source_records));
   selectedSource = [...included][0];
-  $("download-report").href = "/download/" + encodeURIComponent(runId) + "/report";
-  $("download-changes").href = "/download/" + encodeURIComponent(runId) + "/changes";
+  $("download-report").href = demo ? demo.download(runId, "report") : "/download/" + encodeURIComponent(runId) + "/report";
+  $("download-changes").href = demo ? demo.download(runId, "changes") : "/download/" + encodeURIComponent(runId) + "/changes";
   drawMetrics();
   drawDecision();
   drawMatrix();
@@ -221,10 +223,31 @@ async function waitForJob(id) {
   }
 }
 
+function enableDemo() {
+  for (const id of ["demo-banner", "demo-entry", "demo-controls"]) $(id).hidden = false;
+  for (const id of ["run", "editor-actions"]) $(id).hidden = true;
+  $("source-note").readOnly = true;
+  $("evidence-intro").textContent = "查看所选示例版本使用的资料笔记及其原文链接。";
+  setOptions($("scenario"), config.runs.filter(({id}) => id !== "baseline"));
+  $("scenario").value = "pricing-update";
+  $("replay").addEventListener("click", async () => {
+    $("replay").disabled = true;
+    try {
+      await loadRun($("scenario").value);
+      notice("已载入该情景的预生成结果。");
+    } catch (error) {
+      notice(error.message, true);
+    } finally {
+      $("replay").disabled = false;
+    }
+  });
+}
+
 async function init() {
   navigate();
   config = await api("/api/bootstrap");
-  $("config").textContent = config.configured ? "DeepSeek 已配置" : "示例与无变更复跑可用";
+  $("config").textContent = demo ? "公开示例回放" : config.configured ? "DeepSeek 已配置" : "示例与无变更复跑可用";
+  if (demo) enableDemo();
   setOptions($("version"), config.runs);
   setOptions($("product-filter"), [{id: "", name: "全部产品"}, ...[...new Set(
     config.checks.map((item) => item.subject)
