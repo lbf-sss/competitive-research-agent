@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>竞品研究工作台</title>
+  <link rel="stylesheet" href="app.css">
+  <script src="demo.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <aside class="sidebar">
+    <a class="brand" href="#overview"><span class="brand-icon" aria-hidden="true">研</span><span>竞品研究工作台</span></a>
+    <nav aria-label="工作台">
+      <a href="#overview" data-tab="overview">研究概览</a>
+      <a href="#evidence" data-tab="evidence">证据资料</a>
+      <a href="#changes" data-tab="changes">变更记录</a>
+    </nav>
+    <div class="sidebar-footer"><span class="status-light"></span><span id="config">本地工作台</span></div>
+  </aside>
+  <main class="workspace">
+    <header class="topbar">
+      <div class="breadcrumb">项目 <span>/</span> 带货视频工具研究</div>
+      <label class="version-label">报告版本 <select id="version" aria-label="报告版本"></select></label>
+    </header>
+    <div class="page">
+      <div id="demo-banner" class="demo-banner" hidden>公开演示 · 使用预生成报告与示例资料，无需 API 密钥。</div>
+      <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+      <section id="overview" class="view">
+        <div class="page-heading">
+          <div><h1>带货视频工具研究</h1><p>对比四款产品如何帮助美国 TikTok Shop 小商家完成首条带货视频。</p></div>
+          <div class="heading-actions">
+            <a id="demo-entry" class="button button-primary" href="#changes" hidden>体验资料更新 →</a>
+            <a id="download-report" class="button button-secondary" href="/download/baseline/report" download>下载报告 ↓</a>
+          </div>
+        </div>
+        <div id="metrics" class="metrics" aria-label="运行摘要"></div>
+        <section class="decision" aria-labelledby="decision-heading">
+          <div class="decision-label">优先验证方向</div>
+          <h2 id="decision-heading">正在加载研究报告</h2>
+          <p id="decision-text"></p>
+          <p id="decision-signal"></p>
+        </section>
+        <section class="panel" aria-labelledby="matrix-heading">
+          <div class="section-heading">
+            <div><h2 id="matrix-heading">竞品证据矩阵</h2><p>点击条目，查看结论使用的来源与摘录。</p></div>
+            <label>筛选产品 <select id="product-filter" aria-label="筛选产品"></select></label>
+          </div>
+          <div class="table-wrap">
+            <table><thead><tr><th scope="col">产品</th><th scope="col">研究维度</th><th scope="col">证据状态</th><th scope="col">结论</th></tr></thead>
+            <tbody id="matrix"></tbody></table>
+          </div>
+        </section>
+      </section>
+      <section id="evidence" class="view" hidden>
+        <div class="page-heading">
+          <div><h1>证据资料</h1><p id="evidence-intro">编辑当前版本的资料笔记，再运行 Agent 检查受影响的结论。</p></div>
+          <button id="run" class="button button-primary" type="button">运行增量更新 →</button>
+        </div>
+        <div class="evidence-layout">
+          <aside class="panel source-panel"><h2>资料清单</h2><div id="sources"></div></aside>
+          <form class="panel editor" id="editor">
+            <div class="section-heading"><div><h2 id="source-title">选择资料</h2><p id="source-usage"></p></div><a id="source-link" target="_blank" rel="noopener noreferrer">打开原文 ↗</a></div>
+            <label for="source-note">证据笔记</label>
+            <textarea id="source-note" rows="8" maxlength="4000" required></textarea>
+            <div class="editor-actions" id="editor-actions">
+              <button type="button" class="button button-secondary" id="reset-note">恢复当前版本</button>
+              <button type="button" class="button button-secondary" id="include-source">排除此来源</button>
+            </div>
+          </form>
+        </div>
+      </section>
+      <section id="changes" class="view" hidden>
+        <div class="page-heading"><div><h1>变更记录</h1><p>查看本次重查项、复用项和策略变化。</p></div>
+          <a id="download-changes" class="button button-secondary" href="/download/baseline/changes" download>下载变更清单 ↓</a>
+        </div>
+        <div class="panel demo-controls" id="demo-controls" hidden>
+          <label for="scenario">演示情景</label>
+          <select id="scenario"></select>
+          <button type="button" class="button button-primary" id="replay">回放更新 →</button>
+        </div>
+        <div id="change-metrics" class="metrics"></div>
+        <div id="change-document" class="panel document"></div>
+      </section>
+    </div>
+  </main>
+  <dialog id="claim-dialog">
+    <div class="dialog-head"><h2 id="claim-title">证据详情</h2><form method="dialog"><button class="button button-secondary">关闭</button></form></div>
+    <p id="claim-copy"></p>
+    <div id="claim-sources"></div>
+  </dialog>
+</body>
+</html>
